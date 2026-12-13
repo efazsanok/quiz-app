@@ -1,0 +1,14 @@
+const db = require('./db'), bcrypt = require('bcryptjs');
+db.exec('DELETE FROM answers; DELETE FROM attempts; DELETE FROM questions; DELETE FROM quizzes; DELETE FROM users;');
+const u = db.prepare('INSERT INTO users(name,email,password,role) VALUES(?,?,?,?)');
+const h = p => bcrypt.hashSync(p, 10);
+u.run('Admin', 'admin@diu.edu', h('admin123'), 'admin');
+u.run('Teacher One', 'teacher@diu.edu', h('teacher123'), 'teacher');
+u.run('Student One', 's1@diu.edu', h('student123'), 'student');
+u.run('Student Two', 's2@diu.edu', h('student123'), 'student');
+db.prepare('INSERT INTO quizzes(title,time_limit_minutes,published,teacher_id) VALUES(?,?,?,?)').run('Intro to SE', 10, 1, 2);
+const q = db.prepare('INSERT INTO questions(quiz_id,text,o1,o2,o3,o4,correct_option) VALUES(1,?,?,?,?,?,?)');
+q.run('What does SDLC stand for?', 'Software Dev Life Cycle', 'System Design Logic Chart', 'Simple Data Link Code', 'None', 1);
+q.run('Which is a version control tool?', 'Git', 'Excel', 'Figma', 'Zoom', 1);
+q.run('HTTP status for Not Found?', '200', '404', '500', '301', 2);
+console.log('Seeded: admin@diu.edu/admin123, teacher@diu.edu/teacher123, s1@diu.edu & s2@diu.edu /student123');
